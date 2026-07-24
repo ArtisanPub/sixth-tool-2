@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 2: Metabolic & Biomarker Tracking Architecture</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0b0f17',
+                        cardbg: '#131924',
+                        cardborder: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .card-box { border: 1px solid #cbd5e1 !important; background: white !important; color: black !important; box-shadow: none !important; }
+            .editable-text { border: none !important; color: black !important; }
+            table { width: 100% !important; border-collapse: collapse !important; }
+            th, td { border: 1px solid #cbd5e1 !important; color: black !important; padding: 6px !important; }
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-100 min-h-screen font-sans antialiased selection:bg-orange-500 selection:text-white transition-colors duration-200">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- Header Banner -->
+        <header class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 p-6 sm:p-7 shadow-2xl mb-6 border border-white/10">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="p-3 bg-black/20 rounded-xl backdrop-blur-sm border border-white/10 text-emerald-200">
+                        <i data-lucide="activity" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            TOOL 2: Metabolic & Biomarker Tracking Architecture
+                        </h1>
+                        <p class="text-emerald-100/90 text-sm mt-1 max-w-2xl font-medium">
+                            Calculate Glucose-Ketone Index (GKI) in real-time, log daily biological metrics, and track routine bloodwork against optimal metabolic targets.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 no-print self-start md:self-center">
+                    <button id="themeToggle" class="flex items-center gap-2 bg-slate-900/60 hover:bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-4 py-2.5 rounded-xl border border-white/20 transition-all shadow-lg">
+                        <i data-lucide="sun" class="w-4 h-4 text-amber-300"></i>
+                        <span id="themeLabel">Light Mode</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard 2-Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT COLUMN: Live GKI Calculator & Zone Quick Reference (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Interactive GKI Calculator Box -->
+                <div class="bg-cardbg border border-cardborder rounded-2xl p-6 shadow-xl space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h2 class="text-xs font-extrabold tracking-wider uppercase text-slate-400 flex items-center gap-2">
+                            <i data-lucide="calculator" class="w-4 h-4 text-emerald-400"></i>
+                            Live GKI Calculator
+                        </h2>
+                        <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20">
+                            Real-Time
+                        </span>
+                    </div>
+
+                    <!-- Inputs Form -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                Glucose (mg/dL)
+                            </label>
+                            <input type="number" id="calcGlucose" value="82" oninput="calculateGKI()" class="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                Ketones (mmol/L)
+                            </label>
+                            <input type="number" step="0.1" id="calcKetones" value="1.8" oninput="calculateGKI()" class="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all font-mono">
+                        </div>
+                    </div>
+
+                    <!-- Calculated Result Display -->
+                    <div id="gkiResultBox" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-center space-y-2 transition-all">
+                        <span class="text-[11px] uppercase text-slate-400 font-bold tracking-wider block">Calculated Glucose-Ketone Index</span>
+                        <div class="flex items-center justify-center gap-3">
+                            <span id="gkiValue" class="text-3xl font-extrabold font-mono text-emerald-400">2.53</span>
+                            <span id="gkiBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                Zone 2: Moderate Ketosis
+                            </span>
+                        </div>
+                        <p id="gkiDesc" class="text-xs text-slate-400 italic">
+                            Optimal baseline for treatment synergy.
+                        </p>
+                    </div>
+
+                    <!-- Quick Entry Extra Inputs -->
+                    <div class="space-y-3 pt-2 border-t border-slate-800/80">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Neuropathy (0-10)</label>
+                                <input type="number" id="calcNeuro" value="0" min="0" max="10" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Fatigue (0-10)</label>
+                                <input type="number" id="calcFatigue" value="2" min="0" max="10" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-mono">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tactical Notes</label>
+                            <input type="text" id="calcNotes" value="Fasted 18 hrs; 8 hrs sleep; light walk" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2">
+                        </div>
+                        <button onclick="addEntryFromCalc()" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-lg shadow-emerald-900/20 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Log Current GKI Reading</span>
+                        </button>
+                    </div>
+
+                    <!-- Formula Box -->
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                        <span class="text-[10px] text-slate-400 uppercase font-mono tracking-wider block mb-1">Mathematical Formula</span>
+                        <code class="text-xs text-amber-300 font-mono">GKI = [ Glucose (mg/dL) ÷ 18 ] ÷ Ketones (mmol/L)</code>
+                    </div>
+                </div>
+
+                <!-- Target Therapeutic GKI Ranges Guide -->
+                <div class="p-5 bg-cardbg border border-cardborder rounded-2xl space-y-3">
+                    <h3 class="text-xs font-extrabold uppercase text-slate-400 tracking-wider flex items-center gap-2">
+                        <i data-lucide="target" class="w-4 h-4 text-amber-400"></i>
+                        Target Therapeutic GKI Ranges
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-800/60 flex items-start justify-between gap-2">
+                            <div>
+                                <strong class="text-emerald-400 font-bold block">Zone 1: GKI &lt; 1.0 (High Therapeutic)</strong>
+                                <span class="text-slate-300 text-[11px]">Deep metabolic stress on tumor kinetics.</span>
+                            </div>
+                            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono font-bold shrink-0">&lt;1.0</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-teal-950/40 border border-teal-800/60 flex items-start justify-between gap-2">
+                            <div>
+                                <strong class="text-teal-300 font-bold block">Zone 2: GKI 1.0 – 3.0 (Moderate)</strong>
+                                <span class="text-slate-300 text-[11px]">Optimal baseline for treatment synergy.</span>
+                            </div>
+                            <span class="text-[10px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-mono font-bold shrink-0">1.0-3.0</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-amber-950/40 border border-amber-800/60 flex items-start justify-between gap-2">
+                            <div>
+                                <strong class="text-amber-400 font-bold block">Zone 3: GKI 3.0 – 6.0 (Mild Ketosis)</strong>
+                                <span class="text-slate-300 text-[11px]">General health & metabolic maintenance.</span>
+                            </div>
+                            <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono font-bold shrink-0">3.0-6.0</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-rose-950/40 border border-rose-800/60 flex items-start justify-between gap-2">
+                            <div>
+                                <strong class="text-rose-400 font-bold block">Zone 4: GKI &gt; 9.0 (Unrestricted)</strong>
+                                <span class="text-slate-300 text-[11px]">High glucose / low ketone environment.</span>
+                            </div>
+                            <span class="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded font-mono font-bold shrink-0">&gt;9.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Global Action Controls -->
+                <div class="p-4 bg-cardbg border border-cardborder rounded-2xl flex flex-col gap-2.5 no-print">
+                    <button onclick="copyLogMarkdown()" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl border border-slate-700 transition-all">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Copy Daily Log (Notion Markdown)</span>
+                    </button>
+                    <button onclick="copyLabMatrixMarkdown()" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl border border-slate-700 transition-all">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Copy Bloodwork Matrix (Notion)</span>
+                    </button>
+                    <button onclick="window.print()" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl border border-slate-700 transition-all">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span>Print Full Architecture Sheet</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Daily Log Table & Lab Matrix (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Section 2.1: Daily Self-Monitoring Log -->
+                <div class="bg-cardbg border border-cardborder rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <span class="text-[10px] font-bold tracking-wider uppercase text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                Section 2.1
+                            </span>
+                            <h3 class="text-base font-bold text-slate-100 mt-1">Daily Self-Monitoring Log</h3>
+                        </div>
+                        <button onclick="addEmptyLogRow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-2.5 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1 transition-all">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Row
+                        </button>
+                    </div>
+
+                    <!-- Scrollable Table Wrapper -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300 border-collapse min-w-[600px]">
+                            <thead>
+                                <tr class="bg-slate-900/80 text-slate-400 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-800">
+                                    <th class="p-2.5">Date / Time</th>
+                                    <th class="p-2.5">Glucose</th>
+                                    <th class="p-2.5">Ketones</th>
+                                    <th class="p-2.5">Calculated GKI</th>
+                                    <th class="p-2.5 text-center">Neuro</th>
+                                    <th class="p-2.5 text-center">Fatigue</th>
+                                    <th class="p-2.5">Tactical Notes</th>
+                                    <th class="p-2.5 text-right no-print"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="logTableBody" class="divide-y divide-slate-800/60 font-mono">
+                                <!-- Default Example Row -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td contenteditable="true" class="p-2.5 font-sans font-medium text-slate-200">Oct 12 | 07:30</td>
+                                    <td contenteditable="true" class="p-2.5 text-amber-300">82 mg/dL</td>
+                                    <td contenteditable="true" class="p-2.5 text-emerald-300">1.8 mmol/L</td>
+                                    <td contenteditable="true" class="p-2.5">
+                                        <span class="text-emerald-400 font-bold">2.53</span> 
+                                        <span class="text-[9px] font-sans text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded">Zone 2</span>
+                                    </td>
+                                    <td contenteditable="true" class="p-2.5 text-center text-slate-300">0</td>
+                                    <td contenteditable="true" class="p-2.5 text-center text-slate-300">2</td>
+                                    <td contenteditable="true" class="p-2.5 font-sans text-slate-400 text-[11px]">Fasted 18 hrs; 8 hrs sleep; light walk</td>
+                                    <td class="p-2.5 text-right no-print">
+                                        <button onclick="this.closest('tr').remove()" class="text-slate-500 hover:text-rose-400 p-1">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 2.2: Comprehensive Bloodwork Target Matrix -->
+                <div class="bg-cardbg border border-cardborder rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <span class="text-[10px] font-bold tracking-wider uppercase text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                                Section 2.2
+                            </span>
+                            <h3 class="text-base font-bold text-slate-100 mt-1">Comprehensive Bloodwork Target Matrix</h3>
+                        </div>
+                        <span class="text-xs text-slate-400">Functional vs. Reference Labs</span>
+                    </div>
+
+                    <!-- Scrollable Lab Matrix Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300 border-collapse min-w-[650px]">
+                            <thead>
+                                <tr class="bg-slate-900/80 text-slate-400 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-800">
+                                    <th class="p-2.5">Category</th>
+                                    <th class="p-2.5">Biomarker Metric</th>
+                                    <th class="p-2.5">Standard Ref</th>
+                                    <th class="p-2.5">Optimal Target</th>
+                                    <th class="p-2.5">Biological Significance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60">
+                                <!-- Metabolic 1 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">Metabolic</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">Fasting Blood Glucose</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">70–99 mg/dL</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">70–85 mg/dL</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">Starves glycolytic pathways; suppresses growth signaling.</td>
+                                </tr>
+                                <!-- Metabolic 2 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">Metabolic</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">Fasting Serum Insulin</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">2.6–24.9 uIU/mL</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">&lt;3.0–5.0 uIU/mL</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">Downregulates insulin receptor and PI3K/AKT signaling.</td>
+                                </tr>
+                                <!-- Metabolic 3 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">Metabolic</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">Hemoglobin A1c (HbA1c)</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">&lt;5.7%</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">4.8–5.2%</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">Reflects 90-day systemic glucose saturation.</td>
+                                </tr>
+                                <!-- Inflammatory 1 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">Inflammatory</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">High-Sensitivity CRP (hs-CRP)</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">&lt;3.0 mg/L</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">&lt;0.5 mg/L</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">Indicates low systemic micro-inflammation.</td>
+                                </tr>
+                                <!-- Inflammatory 2 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">Inflammatory</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">Neutrophil-to-Lymphocyte (NLR)</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">1.0–3.0</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">&lt;2.0</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">High ratio indicates immune exhaustion and tumor progression.</td>
+                                </tr>
+                                <!-- Nutritional 1 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/10 text-teal-400 border border-teal-500/20">Nutritional</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">Serum 25(OH)D</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">30–100 ng/mL</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">60–80 ng/mL</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">Drives innate immune differentiation and gene activation.</td>
+                                </tr>
+                                <!-- Nutritional 2 -->
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/10 text-teal-400 border border-teal-500/20">Nutritional</span></td>
+                                    <td contenteditable="true" class="p-2.5 font-bold text-slate-200">Serum Ferritin</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-400 font-mono">30–400 ng/mL</td>
+                                    <td contenteditable="true" class="p-2.5 font-mono text-emerald-400 font-bold">50–150 ng/mL</td>
+                                    <td contenteditable="true" class="p-2.5 text-slate-300 text-[11px]">Prevents iron deficiency while limiting tumor-promoting excess.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Strategic Takeaway Box -->
+                <div class="bg-cardbg border border-cardborder rounded-2xl p-5 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                        Clinical Biomarker Insight:
+                    </h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Standard laboratory reference ranges define average population bell curves—not optimal therapeutic environments for oncology. Aiming for functional targets (e.g., hs-CRP &lt; 0.5 mg/L, NLR &lt; 2.0) creates an inhospitable terrain for tumor proliferation.
+                    </p>
+                </div>
+
+                <div class="p-5 bg-cardbg border border-cardborder rounded-2xl flex flex-col md:flex-row items-center md:items-start gap-5">
+    <!-- Image on the Left -->
+    <div class="shrink-0 w-full md:w-32 h-50 rounded-xl overflow-hidden bg-slate-800">
+        <a href="https://payhip.com/b/u0x3h" target="_blank"><img 
+            src="img/cover.jpg" 
+            alt="Clinical Briefing" 
+            class="w-full h-full object-cover"
+        /></a>
+    </div>
+
+    <!-- Content on the Right -->
+    <div class="flex-1 flex flex-col items-start justify-between">
+        <!-- Headline -->
+        <h3 class="text-xs font-extrabold uppercase text-slate-400 tracking-wider mb-2 flex items-center gap-2">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+            Sixth Stage - Or How I Beat Cancer
+        </h3>
+
+        <!-- Body Text -->
+        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            As an M.D. and cancer survivor himself, James L. Andersen bridges the critical gap between standard oncology and host terrain optimization — providing a practical, science-backed blueprint to help patients take control of their protocol, and rebuild systemic health.
+        </p>
+
+        <!-- Button -->
+        <a href="https://payhip.com/b/u0x3h" target="_blank"><button type="button" class="px-4 py-2 bg-emerald-400 hover:bg-emerald-500 text-slate-900 text-xs font-bold rounded-lg transition-colors">
+    GET THE EBOOK
+</button></a>
+    </div>
+</div>
+
+            </div>
+
+        </div>
+
+        <!-- Toast Banner -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-emerald-600 text-white font-medium text-xs px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-emerald-400/30">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span id="toastMsg">Copied!</span>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        // Theme Switcher
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        const html = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                document.body.classList.replace('bg-darkbg', 'bg-slate-100');
+                document.body.classList.replace('text-slate-100', 'text-slate-900');
+                themeLabel.textContent = 'Dark Mode';
+            } else {
+                html.classList.add('dark');
+                document.body.classList.replace('bg-slate-100', 'bg-darkbg');
+                document.body.classList.replace('text-slate-900', 'text-slate-100');
+                themeLabel.textContent = 'Light Mode';
+            }
+        });
+
+        // Calculate GKI Function
+        function calculateGKI() {
+            const glucose = parseFloat(document.getElementById('calcGlucose').value) || 0;
+            const ketones = parseFloat(document.getElementById('calcKetones').value) || 0;
+
+            const gkiValSpan = document.getElementById('gkiValue');
+            const gkiBadge = document.getElementById('gkiBadge');
+            const gkiDesc = document.getElementById('gkiDesc');
+
+            if (ketones <= 0 || glucose <= 0) {
+                gkiValSpan.innerText = "N/A";
+                gkiBadge.innerText = "Invalid Input";
+                gkiBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700";
+                gkiDesc.innerText = "Please enter valid blood glucose and ketone numbers.";
+                return 0;
+            }
+
+            // GKI = (Glucose / 18) / Ketones
+            const gki = ((glucose / 18) / ketones).toFixed(2);
+            gkiValSpan.innerText = gki;
+
+            // Zone classification
+            if (gki < 1.0) {
+                gkiBadge.innerText = "Zone 1: High Therapeutic Ketosis";
+                gkiBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                gkiDesc.innerText = "Deep metabolic stress on tumor kinetics.";
+            } else if (gki <= 3.0) {
+                gkiBadge.innerText = "Zone 2: Moderate Ketosis";
+                gkiBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30";
+                gkiDesc.innerText = "Optimal baseline for treatment synergy.";
+            } else if (gki <= 6.0) {
+                gkiBadge.innerText = "Zone 3: Mild Ketosis";
+                gkiBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+                gkiDesc.innerText = "General health & metabolic support.";
+            } else {
+                gkiBadge.innerText = "Zone 4: Unrestricted";
+                gkiBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30";
+                gkiDesc.innerText = "High glucose / low ketone environment.";
+            }
+
+            return gki;
+        }
+
+        // Add calculated entry to Daily Log
+        function addEntryFromCalc() {
+            const glucose = document.getElementById('calcGlucose').value;
+            const ketones = document.getElementById('calcKetones').value;
+            const neuro = document.getElementById('calcNeuro').value;
+            const fatigue = document.getElementById('calcFatigue').value;
+            const notes = document.getElementById('calcNotes').value;
+            const gki = calculateGKI();
+
+            if (!gki) return;
+
+            const now = new Date();
+            const dateStr = `${now.toLocaleString('default', { month: 'short' })} ${now.getDate()} | ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            let zoneBadge = `<span class="text-[9px] font-sans text-rose-300 bg-rose-500/10 px-1.5 py-0.5 rounded">Zone 4</span>`;
+            if (gki < 1.0) zoneBadge = `<span class="text-[9px] font-sans text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded">Zone 1</span>`;
+            else if (gki <= 3.0) zoneBadge = `<span class="text-[9px] font-sans text-teal-300 bg-teal-500/10 px-1.5 py-0.5 rounded">Zone 2</span>`;
+            else if (gki <= 6.0) zoneBadge = `<span class="text-[9px] font-sans text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded">Zone 3</span>`;
+
+            const tbody = document.getElementById('logTableBody');
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-900/40 transition-colors';
+            tr.innerHTML = `
+                <td contenteditable="true" class="p-2.5 font-sans font-medium text-slate-200">${dateStr}</td>
+                <td contenteditable="true" class="p-2.5 text-amber-300">${glucose} mg/dL</td>
+                <td contenteditable="true" class="p-2.5 text-emerald-300">${ketones} mmol/L</td>
+                <td contenteditable="true" class="p-2.5"><span class="text-emerald-400 font-bold">${gki}</span> ${zoneBadge}</td>
+                <td contenteditable="true" class="p-2.5 text-center text-slate-300">${neuro}</td>
+                <td contenteditable="true" class="p-2.5 text-center text-slate-300">${fatigue}</td>
+                <td contenteditable="true" class="p-2.5 font-sans text-slate-400 text-[11px]">${notes}</td>
+                <td class="p-2.5 text-right no-print">
+                    <button onclick="this.closest('tr').remove()" class="text-slate-500 hover:text-rose-400 p-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+            lucide.createIcons();
+            showToast('Entry added to Daily Log!');
+        }
+
+        function addEmptyLogRow() {
+            const tbody = document.getElementById('logTableBody');
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-900/40 transition-colors';
+            tr.innerHTML = `
+                <td contenteditable="true" class="p-2.5 font-sans text-slate-200">New Date</td>
+                <td contenteditable="true" class="p-2.5 text-amber-300">0 mg/dL</td>
+                <td contenteditable="true" class="p-2.5 text-emerald-300">0.0 mmol/L</td>
+                <td contenteditable="true" class="p-2.5 text-slate-300">0.00</td>
+                <td contenteditable="true" class="p-2.5 text-center text-slate-300">0</td>
+                <td contenteditable="true" class="p-2.5 text-center text-slate-300">0</td>
+                <td contenteditable="true" class="p-2.5 font-sans text-slate-400 text-[11px]">Notes...</td>
+                <td class="p-2.5 text-right no-print">
+                    <button onclick="this.closest('tr').remove()" class="text-slate-500 hover:text-rose-400 p-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            lucide.createIcons();
+        }
+
+        // Notion Markdown Export Functions
+        function copyLogMarkdown() {
+            const rows = document.querySelectorAll('#logTableBody tr');
+            let md = `## 2.1 Daily Self-Monitoring Log\n\n| Date/Time | Glucose | Ketones | Calculated GKI | Neuropathy | Fatigue | Tactical Notes |\n|---|---|---|---|---|---|---|\n`;
+            
+            rows.forEach(r => {
+                const tds = r.querySelectorAll('td');
+                if (tds.length >= 7) {
+                    md += `| ${tds[0].innerText} | ${tds[1].innerText} | ${tds[2].innerText} | ${tds[3].innerText} | ${tds[4].innerText} | ${tds[5].innerText} | ${tds[6].innerText} |\n`;
+                }
+            });
+
+            navigator.clipboard.writeText(md).then(() => {
+                showToast('Daily Log copied as Notion Markdown!');
+            });
+        }
+
+        function copyLabMatrixMarkdown() {
+            let md = `## 2.2 Comprehensive Bloodwork Target Matrix\n\n| Category | Biomarker Metric | Standard Reference | Optimal Target | Biological Significance |\n|---|---|---|---|---|\n`;
+            const rows = document.querySelectorAll('tbody')[1].querySelectorAll('tr');
+
+            rows.forEach(r => {
+                const tds = r.querySelectorAll('td');
+                if (tds.length >= 5) {
+                    md += `| ${tds[0].innerText} | ${tds[1].innerText} | ${tds[2].innerText} | ${tds[3].innerText} | ${tds[4].innerText} |\n`;
+                }
+            });
+
+            navigator.clipboard.writeText(md).then(() => {
+                showToast('Bloodwork Matrix copied as Notion Markdown!');
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10');
+            }, 2000);
+        }
+
+        // Initialize Calculation
+        calculateGKI();
+    </script>
+</body>
+</html>
